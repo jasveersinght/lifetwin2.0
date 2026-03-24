@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -22,7 +22,7 @@
     --secondary-foreground: 240 6% 2%;
 
     --muted: 240 4% 9%;
-    --muted-foreground: 240 5% 65%;
+    --muted-foreground: 240 5% 55%;
 
     --accent: 263 70% 66%;
     --accent-foreground: 240 5% 96%;
@@ -33,22 +33,22 @@
     --success: 142 71% 45%;
     --success-foreground: 240 6% 2%;
 
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
+    --border: 240 4% 14%;
+    --input: 240 4% 14%;
     --ring: 185 100% 50%;
 
-    --radius: 2px;
+    --radius: 8px;
 
     --surface: 240 5% 5%;
-    --surface-alt: 240 4% 9%;
+    --surface-alt: 240 4% 8%;
 
-    --sidebar-background: 240 5% 4%;
+    --sidebar-background: 240 5% 3%;
     --sidebar-foreground: 240 5% 96%;
     --sidebar-primary: 185 100% 50%;
     --sidebar-primary-foreground: 240 6% 2%;
     --sidebar-accent: 240 4% 9%;
     --sidebar-accent-foreground: 240 5% 96%;
-    --sidebar-border: 240 4% 16%;
+    --sidebar-border: 240 4% 12%;
     --sidebar-ring: 185 100% 50%;
   }
 }
@@ -60,39 +60,59 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   }
 
   .font-mono {
     font-family: 'IBM Plex Mono', monospace !important;
   }
+
+  .font-display {
+    font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(240 6% 2%);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(240 4% 16%);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(240 4% 22%);
+  }
 }
 
 @layer utilities {
   .glow-primary {
-    box-shadow: 0 0 20px hsl(185 100% 50% / 0.15), 0 0 40px hsl(185 100% 50% / 0.05);
+    box-shadow: 0 0 20px hsl(185 100% 50% / 0.12), 0 0 60px hsl(185 100% 50% / 0.04);
   }
   .glow-secondary {
-    box-shadow: 0 0 20px hsl(42 100% 50% / 0.15), 0 0 40px hsl(42 100% 50% / 0.05);
+    box-shadow: 0 0 20px hsl(42 100% 50% / 0.12), 0 0 60px hsl(42 100% 50% / 0.04);
   }
   .glow-accent {
-    box-shadow: 0 0 20px hsl(263 70% 66% / 0.15), 0 0 40px hsl(263 70% 66% / 0.05);
+    box-shadow: 0 0 20px hsl(263 70% 66% / 0.12), 0 0 60px hsl(263 70% 66% / 0.04);
   }
   .glow-success {
-    box-shadow: 0 0 20px hsl(142 71% 45% / 0.15);
+    box-shadow: 0 0 20px hsl(142 71% 45% / 0.12);
   }
 
   .border-glow-primary {
-    border-color: hsl(185 100% 50% / 0.3);
+    border-color: hsl(185 100% 50% / 0.25);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
   .border-glow-primary:hover {
-    border-color: hsl(185 100% 50% / 0.6);
-    box-shadow: 0 0 15px hsl(185 100% 50% / 0.1);
+    border-color: hsl(185 100% 50% / 0.5);
+    box-shadow: 0 0 20px hsl(185 100% 50% / 0.08);
   }
 
   .text-gradient-primary {
-    background: linear-gradient(135deg, hsl(185 100% 50%), hsl(185 100% 70%));
+    background: linear-gradient(135deg, hsl(185 100% 50%), hsl(185 80% 70%));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -100,5 +120,36 @@
     background: linear-gradient(135deg, hsl(42 100% 50%), hsl(42 100% 65%));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+  }
+  .text-gradient-accent {
+    background: linear-gradient(135deg, hsl(263 70% 66%), hsl(263 60% 76%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .glass-card {
+    background: hsl(240 5% 5% / 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .input-field {
+    @apply bg-muted/50 border border-border rounded-lg px-3 py-2 font-mono text-xs text-foreground
+    placeholder:text-muted-foreground/50
+    focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary/30
+    transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-primary/10 border border-primary/30 text-primary rounded-lg px-4 py-2 font-mono text-xs font-medium
+    hover:bg-primary/20 hover:border-primary/50
+    active:scale-[0.98]
+    transition-all duration-200;
+  }
+
+  .btn-ghost {
+    @apply text-muted-foreground rounded-lg px-3 py-2 font-mono text-xs
+    hover:bg-muted hover:text-foreground
+    transition-all duration-200;
   }
 }
