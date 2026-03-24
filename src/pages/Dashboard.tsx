@@ -1,17 +1,38 @@
 import { useApp } from '@/context/AppContext';
-import { getLifeScore, getBalance, getTotalExpenses, getTotalInvestment, getHealthStats, getCategoryBreakdown, getBehaviorInsights, getStreak, getSmartReward } from '@/lib/calculations';
+import {
+  getLifeScore, getBalance, getTotalExpenses, getTotalInvestment,
+  getHealthStats, getCategoryBreakdown, getBehaviorInsights, getStreak,
+  getSmartReward, getDailyExpenseTrend, getWeeklyExpenseData, getHealthTrend,
+  getInvestmentAllocation,
+} from '@/lib/calculations';
 import DataCard from '@/components/DataCard';
 import ScoreRing from '@/components/ScoreRing';
-import { motion, AnimatePresence } from 'framer-motion';
-import { TrendingUp, TrendingDown, Heart, DollarSign, AlertTriangle, Info, Flame, Wallet, BarChart3, Activity } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { motion } from 'framer-motion';
+import {
+  TrendingUp, TrendingDown, Heart, DollarSign, AlertTriangle,
+  Info, Flame, Wallet, BarChart3, Activity, PieChart as PieChartIcon,
+} from 'lucide-react';
+import {
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
+  AreaChart, Area, XAxis, YAxis, BarChart, Bar,
+} from 'recharts';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  food: 'hsl(185 100% 50%)',
-  travel: 'hsl(42 100% 50%)',
-  shopping: 'hsl(263 70% 66%)',
-  bills: 'hsl(142 71% 45%)',
-  others: 'hsl(0 84% 60%)',
+  food: 'hsl(185, 100%, 50%)',
+  travel: 'hsl(42, 100%, 50%)',
+  shopping: 'hsl(263, 70%, 66%)',
+  bills: 'hsl(142, 71%, 45%)',
+  others: 'hsl(0, 84%, 60%)',
+};
+
+const INV_COLORS = ['hsl(185, 100%, 50%)', 'hsl(42, 100%, 50%)', 'hsl(263, 70%, 66%)', 'hsl(142, 71%, 45%)', 'hsl(340, 75%, 55%)', 'hsl(200, 80%, 55%)'];
+
+const tooltipStyle = {
+  background: 'hsl(240, 5%, 5%)',
+  border: '1px solid hsl(240, 4%, 16%)',
+  borderRadius: '8px',
+  fontFamily: 'IBM Plex Mono',
+  fontSize: '11px',
 };
 
 export default function Dashboard() {
@@ -26,6 +47,10 @@ export default function Dashboard() {
   const breakdown = getCategoryBreakdown(data).filter(c => c.amount > 0);
   const insights = getBehaviorInsights(data);
   const smartReward = getSmartReward(data);
+  const dailyTrend = getDailyExpenseTrend(data);
+  const weeklyData = getWeeklyExpenseData(data);
+  const healthTrend = getHealthTrend(data);
+  const investAlloc = getInvestmentAllocation(data);
 
   const hasSetup = data.profile.income > 0;
 
@@ -70,17 +95,17 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <DataCard title="Life Score" icon={<Activity size={14} />} className="flex flex-col items-center" glowColor="primary">
           <div className="py-2">
-            <ScoreRing score={lifeScore} label="Life Score" size={150} color="hsl(185 100% 50%)" />
+            <ScoreRing score={lifeScore} label="Life Score" size={150} color="hsl(185, 100%, 50%)" />
           </div>
         </DataCard>
         <DataCard title="Finance Score" icon={<Wallet size={14} />} className="flex flex-col items-center" glowColor="secondary">
           <div className="py-2">
-            <ScoreRing score={financeScore} label="Finance" size={120} color="hsl(42 100% 50%)" />
+            <ScoreRing score={financeScore} label="Finance" size={120} color="hsl(42, 100%, 50%)" />
           </div>
         </DataCard>
         <DataCard title="Health Score" icon={<Heart size={14} />} className="flex flex-col items-center" glowColor="accent">
           <div className="py-2">
-            <ScoreRing score={healthScore} label="Health" size={120} color="hsl(263 70% 66%)" />
+            <ScoreRing score={healthScore} label="Health" size={120} color="hsl(263, 70%, 66%)" />
           </div>
         </DataCard>
       </div>
@@ -93,9 +118,31 @@ export default function Dashboard() {
         <MetricCard icon={<BarChart3 size={16} />} label="Today" value={`₹${dailyExp.toLocaleString('en-IN')}`} />
       </div>
 
-      {/* Charts + Health */}
+      {/* Spending Trend (14 days) */}
+      <DataCard title="Spending Trend (14 Days)" icon={<TrendingDown size={14} />}>
+        {dailyTrend.some(d => d.amount > 0) ? (
+          <ResponsiveContainer width="100%" height={200}>
+            <AreaChart data={dailyTrend}>
+              <defs>
+                <linearGradient id="spendGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="hsl(185, 100%, 50%)" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="hsl(185, 100%, 50%)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="date" tick={{ fill: 'hsl(240, 5%, 55%)', fontSize: 9, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: 'hsl(240, 4%, 14%)' }} tickLine={false} interval="preserveStartEnd" />
+              <YAxis tick={{ fill: 'hsl(240, 5%, 55%)', fontSize: 9, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: 'hsl(240, 4%, 14%)' }} tickLine={false} tickFormatter={v => `₹${v}`} width={50} />
+              <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'hsl(240, 5%, 96%)' }} formatter={(v: number) => `₹${v.toLocaleString('en-IN')}`} />
+              <Area type="monotone" dataKey="amount" stroke="hsl(185, 100%, 50%)" fill="url(#spendGrad)" strokeWidth={2} name="Spent" dot={{ r: 2, fill: 'hsl(185, 100%, 50%)' }} />
+            </AreaChart>
+          </ResponsiveContainer>
+        ) : (
+          <p className="font-mono text-xs text-muted-foreground py-4">No expense data yet</p>
+        )}
+      </DataCard>
+
+      {/* Charts Row: Category + Weekly */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DataCard title="Category Breakdown" icon={<BarChart3 size={14} />}>
+        <DataCard title="Category Breakdown" icon={<PieChartIcon size={14} />}>
           {breakdown.length > 0 ? (
             <div className="flex items-center gap-6">
               <ResponsiveContainer width={130} height={130}>
@@ -105,11 +152,7 @@ export default function Dashboard() {
                       <Cell key={entry.category} fill={CATEGORY_COLORS[entry.category]} />
                     ))}
                   </Pie>
-                  <Tooltip
-                    contentStyle={{ background: 'hsl(240 5% 5%)', border: '1px solid hsl(240 4% 16%)', borderRadius: '8px', fontFamily: 'IBM Plex Mono', fontSize: '11px' }}
-                    itemStyle={{ color: 'hsl(240 5% 96%)' }}
-                    formatter={(value: number) => `₹${value.toLocaleString('en-IN')}`}
-                  />
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'hsl(240, 5%, 96%)' }} formatter={(value: number) => `₹${value.toLocaleString('en-IN')}`} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="flex flex-col gap-2">
@@ -127,31 +170,81 @@ export default function Dashboard() {
           )}
         </DataCard>
 
-        <DataCard title="Health This Month" icon={<Heart size={14} />}>
-          <div className="flex items-center gap-8 py-2">
-            <div className="flex flex-col items-center gap-1">
-              <div className="w-12 h-12 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center">
-                <Heart size={20} className="text-success" />
-              </div>
-              <span className="font-mono text-xl font-bold text-foreground tabular-nums">{healthy}</span>
-              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Healthy</span>
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              <div className="w-12 h-12 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
-                <span className="text-lg">🍔</span>
-              </div>
-              <span className="font-mono text-xl font-bold text-foreground tabular-nums">{junk}</span>
-              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Junk</span>
-            </div>
-            {(healthy + junk) > 0 && (
+        <DataCard title="Spending by Day of Week" icon={<BarChart3 size={14} />}>
+          {weeklyData.some(d => d.amount > 0) ? (
+            <ResponsiveContainer width="100%" height={150}>
+              <BarChart data={weeklyData}>
+                <XAxis dataKey="day" tick={{ fill: 'hsl(240, 5%, 55%)', fontSize: 10, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: 'hsl(240, 4%, 14%)' }} tickLine={false} />
+                <YAxis tick={{ fill: 'hsl(240, 5%, 55%)', fontSize: 9, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: 'hsl(240, 4%, 14%)' }} tickLine={false} tickFormatter={v => `₹${v}`} width={45} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'hsl(240, 5%, 96%)' }} formatter={(v: number) => `₹${v.toLocaleString('en-IN')}`} />
+                <Bar dataKey="amount" name="Spent" radius={[4, 4, 0, 0]} fill="hsl(42, 100%, 50%)" fillOpacity={0.8} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <p className="font-mono text-xs text-muted-foreground py-4">No expenses this month</p>
+          )}
+        </DataCard>
+      </div>
+
+      {/* Health + Investments Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <DataCard title="Health Trend (Weekly)" icon={<Heart size={14} />}>
+          {healthTrend.some(d => d.healthy > 0 || d.junk > 0) ? (
+            <ResponsiveContainer width="100%" height={160}>
+              <BarChart data={healthTrend}>
+                <XAxis dataKey="date" tick={{ fill: 'hsl(240, 5%, 55%)', fontSize: 10, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: 'hsl(240, 4%, 14%)' }} tickLine={false} />
+                <YAxis tick={{ fill: 'hsl(240, 5%, 55%)', fontSize: 9, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: 'hsl(240, 4%, 14%)' }} tickLine={false} width={25} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'hsl(240, 5%, 96%)' }} />
+                <Bar dataKey="healthy" name="Healthy" fill="hsl(142, 71%, 45%)" radius={[3, 3, 0, 0]} stackId="health" />
+                <Bar dataKey="junk" name="Junk" fill="hsl(0, 84%, 60%)" radius={[3, 3, 0, 0]} stackId="health" />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex items-center gap-8 py-2">
               <div className="flex flex-col items-center gap-1">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                  <span className="font-mono text-sm font-bold text-primary tabular-nums">{Math.round((healthy / (healthy + junk)) * 100)}%</span>
+                <div className="w-12 h-12 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center">
+                  <Heart size={20} className="text-success" />
                 </div>
-                <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider mt-5">Ratio</span>
+                <span className="font-mono text-xl font-bold text-foreground tabular-nums">{healthy}</span>
+                <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Healthy</span>
               </div>
-            )}
-          </div>
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-12 h-12 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
+                  <span className="text-lg">🍔</span>
+                </div>
+                <span className="font-mono text-xl font-bold text-foreground tabular-nums">{junk}</span>
+                <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Junk</span>
+              </div>
+            </div>
+          )}
+        </DataCard>
+
+        <DataCard title="Investment Portfolio" icon={<PieChartIcon size={14} />}>
+          {investAlloc.length > 0 ? (
+            <div className="flex items-center gap-6">
+              <ResponsiveContainer width={130} height={130}>
+                <PieChart>
+                  <Pie data={investAlloc} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={30} outerRadius={55} strokeWidth={0} paddingAngle={2}>
+                    {investAlloc.map((_, i) => (
+                      <Cell key={i} fill={INV_COLORS[i % INV_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'hsl(240, 5%, 96%)' }} formatter={(v: number) => `₹${v.toLocaleString('en-IN')}`} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="flex flex-col gap-1.5">
+                {investAlloc.map((inv, i) => (
+                  <div key={inv.name} className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ background: INV_COLORS[i % INV_COLORS.length] }} />
+                    <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[80px]">{inv.name}</span>
+                    <span className="font-mono text-[11px] text-foreground tabular-nums">₹{inv.value.toLocaleString('en-IN')}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="font-mono text-xs text-muted-foreground py-4">No investments tracked</p>
+          )}
         </DataCard>
       </div>
 

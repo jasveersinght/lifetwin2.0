@@ -148,6 +148,70 @@ export function getSmartReward(data: AppData) {
   return null;
 }
 
+export function getDailyExpenseTrend(data: AppData, days = 14) {
+  const result: { date: string; amount: number }[] = [];
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    const amount = data.expenses
+      .filter(e => e.date === dateStr)
+      .reduce((s, e) => s + e.amount, 0);
+    result.push({ date: label, amount });
+  }
+  return result;
+}
+
+export function getWeeklyExpenseData(data: AppData) {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const now = new Date();
+  const monthly = data.expenses.filter(e => {
+    const d = new Date(e.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  return days.map((day, i) => ({
+    day,
+    amount: monthly
+      .filter(e => new Date(e.date).getDay() === i)
+      .reduce((s, e) => s + e.amount, 0),
+  }));
+}
+
+export function getHealthTrend(data: AppData, days = 30) {
+  const result: { date: string; healthy: number; junk: number }[] = [];
+  const now = new Date();
+  // Group by week for last 30 days (4-5 weeks)
+  for (let w = 3; w >= 0; w--) {
+    let healthy = 0, junk = 0;
+    for (let d = 6; d >= 0; d--) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - (w * 7 + d));
+      const dateStr = date.toISOString().slice(0, 10);
+      const entry = data.healthEntries.find(e => e.date === dateStr);
+      if (entry?.type === 'healthy') healthy++;
+      if (entry?.type === 'junk') junk++;
+    }
+    const weekStart = new Date(now);
+    weekStart.setDate(weekStart.getDate() - (w * 7 + 6));
+    result.push({
+      date: `W${4 - w}`,
+      healthy,
+      junk,
+    });
+  }
+  return result;
+}
+
+export function getInvestmentAllocation(data: AppData) {
+  return data.investments.map(inv => ({
+    name: inv.name,
+    value: inv.amount,
+    type: inv.type,
+  }));
+}
+
 export function getLifeScore(data: AppData) {
   const income = data.profile.income || 1;
   const expenses = getTotalExpenses(data, 'monthly');
