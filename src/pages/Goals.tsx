@@ -3,7 +3,7 @@ import { useApp } from '@/context/AppContext';
 import { getFinancialGoalProgress, getHealthGoalProgress } from '@/lib/calculations';
 import DataCard from '@/components/DataCard';
 import { motion } from 'framer-motion';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Target, Heart } from 'lucide-react';
 
 export default function Goals() {
   const { data, addFinancialGoal, deleteFinancialGoal, addHealthGoal, deleteHealthGoal } = useApp();
@@ -21,62 +21,101 @@ export default function Goals() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-mono text-xl font-semibold text-foreground tracking-tight">Goals</h1>
+      <div>
+        <h1 className="font-display text-2xl font-bold text-foreground tracking-tight">Goals</h1>
+        <p className="font-mono text-[11px] text-muted-foreground mt-1">Track your financial and health targets</p>
+      </div>
 
-      <DataCard title="Financial Goals" glowColor="secondary">
-        <div className="space-y-3">
-          {finGoals.map(g => (
-            <div key={g.id} className="flex items-center gap-3">
-              <div className="flex-1">
-                <div className="flex justify-between mb-1">
-                  <span className="font-mono text-xs text-foreground">{g.name}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">₹{g.targetAmount.toLocaleString('en-IN')} · {g.deadline}</span>
+      <DataCard
+        title="Financial Goals"
+        glowColor="secondary"
+        icon={<Target size={14} />}
+        action={
+          !showFinForm ? (
+            <button onClick={() => setShowFinForm(true)} className="flex items-center gap-1 text-secondary font-mono text-[10px] uppercase tracking-wider hover:text-secondary/80 transition-colors">
+              <Plus size={12} /> Add
+            </button>
+          ) : null
+        }
+      >
+        <div className="space-y-4">
+          {finGoals.map((g, i) => (
+            <motion.div key={g.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="group">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <span className="font-mono text-sm font-medium text-foreground">{g.name}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground ml-3">₹{g.targetAmount.toLocaleString('en-IN')} · {g.deadline}</span>
                 </div>
-                <ProgressBar value={g.progress} color="secondary" />
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-secondary tabular-nums">{Math.round(g.progress)}%</span>
+                  <button onClick={() => deleteFinancialGoal(g.id)} className="text-muted-foreground/40 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={13} /></button>
+                </div>
               </div>
-              <button onClick={() => deleteFinancialGoal(g.id)} className="text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
-            </div>
+              <ProgressBar value={g.progress} color="secondary" />
+            </motion.div>
           ))}
-          {finGoals.length === 0 && <p className="font-mono text-xs text-muted-foreground">No financial goals yet</p>}
+          {finGoals.length === 0 && !showFinForm && <p className="font-mono text-xs text-muted-foreground py-2">No financial goals yet. Add one to start tracking!</p>}
 
-          {showFinForm ? (
-            <form onSubmit={e => { e.preventDefault(); if (finName && finTarget && finDeadline) { addFinancialGoal({ name: finName, targetAmount: Number(finTarget), deadline: finDeadline }); setFinName(''); setFinTarget(''); setFinDeadline(''); setShowFinForm(false); } }} className="flex flex-wrap gap-2 pt-2 border-t border-border">
-              <input value={finName} onChange={e => setFinName(e.target.value)} placeholder="Goal name" className="bg-muted border border-border rounded-sm px-2 py-1 font-mono text-xs text-foreground flex-1 min-w-[120px]" />
-              <input value={finTarget} onChange={e => setFinTarget(e.target.value)} type="number" placeholder="Target ₹" className="bg-muted border border-border rounded-sm px-2 py-1 font-mono text-xs text-foreground w-24" />
-              <input value={finDeadline} onChange={e => setFinDeadline(e.target.value)} type="date" className="bg-muted border border-border rounded-sm px-2 py-1 font-mono text-xs text-foreground" />
-              <button type="submit" className="border border-primary/30 text-primary rounded-sm px-3 py-1 font-mono text-xs hover:bg-primary/10 transition-colors">Add</button>
-            </form>
-          ) : (
-            <button onClick={() => setShowFinForm(true)} className="flex items-center gap-1 text-primary font-mono text-xs hover:underline"><Plus size={12} /> Add Goal</button>
+          {showFinForm && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              onSubmit={e => { e.preventDefault(); if (finName && finTarget && finDeadline) { addFinancialGoal({ name: finName, targetAmount: Number(finTarget), deadline: finDeadline }); setFinName(''); setFinTarget(''); setFinDeadline(''); setShowFinForm(false); } }}
+              className="flex flex-wrap gap-2.5 pt-3 border-t border-border"
+            >
+              <input value={finName} onChange={e => setFinName(e.target.value)} placeholder="Goal name" className="input-field flex-1 min-w-[120px]" />
+              <input value={finTarget} onChange={e => setFinTarget(e.target.value)} type="number" placeholder="Target ₹" className="input-field w-28" />
+              <input value={finDeadline} onChange={e => setFinDeadline(e.target.value)} type="date" className="input-field" />
+              <button type="submit" className="bg-secondary/10 border border-secondary/30 text-secondary rounded-lg px-4 py-2 font-mono text-xs font-medium hover:bg-secondary/20 transition-all duration-200">Add</button>
+              <button type="button" onClick={() => setShowFinForm(false)} className="btn-ghost">Cancel</button>
+            </motion.form>
           )}
         </div>
       </DataCard>
 
-      <DataCard title="Health Goals" glowColor="accent">
-        <div className="space-y-3">
-          {healthGoals.map(g => (
-            <div key={g.id} className="flex items-center gap-3">
-              <div className="flex-1">
-                <div className="flex justify-between mb-1">
-                  <span className="font-mono text-xs text-foreground">{g.name}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">{g.targetDays} days · {g.month}</span>
+      <DataCard
+        title="Health Goals"
+        glowColor="accent"
+        icon={<Heart size={14} />}
+        action={
+          !showHealthForm ? (
+            <button onClick={() => setShowHealthForm(true)} className="flex items-center gap-1 text-accent font-mono text-[10px] uppercase tracking-wider hover:text-accent/80 transition-colors">
+              <Plus size={12} /> Add
+            </button>
+          ) : null
+        }
+      >
+        <div className="space-y-4">
+          {healthGoals.map((g, i) => (
+            <motion.div key={g.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="group">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <span className="font-mono text-sm font-medium text-foreground">{g.name}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground ml-3">{g.targetDays} days · {g.month}</span>
                 </div>
-                <ProgressBar value={g.progress} color="accent" />
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-accent tabular-nums">{Math.round(g.progress)}%</span>
+                  <button onClick={() => deleteHealthGoal(g.id)} className="text-muted-foreground/40 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={13} /></button>
+                </div>
               </div>
-              <button onClick={() => deleteHealthGoal(g.id)} className="text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
-            </div>
+              <ProgressBar value={g.progress} color="accent" />
+            </motion.div>
           ))}
-          {healthGoals.length === 0 && <p className="font-mono text-xs text-muted-foreground">No health goals yet</p>}
+          {healthGoals.length === 0 && !showHealthForm && <p className="font-mono text-xs text-muted-foreground py-2">No health goals yet. Add one to start tracking!</p>}
 
-          {showHealthForm ? (
-            <form onSubmit={e => { e.preventDefault(); if (hName && hTarget) { addHealthGoal({ name: hName, targetDays: Number(hTarget), month: hMonth }); setHName(''); setHTarget(''); setShowHealthForm(false); } }} className="flex flex-wrap gap-2 pt-2 border-t border-border">
-              <input value={hName} onChange={e => setHName(e.target.value)} placeholder="Goal name" className="bg-muted border border-border rounded-sm px-2 py-1 font-mono text-xs text-foreground flex-1 min-w-[120px]" />
-              <input value={hTarget} onChange={e => setHTarget(e.target.value)} type="number" placeholder="Target days" className="bg-muted border border-border rounded-sm px-2 py-1 font-mono text-xs text-foreground w-24" />
-              <input value={hMonth} onChange={e => setHMonth(e.target.value)} type="month" className="bg-muted border border-border rounded-sm px-2 py-1 font-mono text-xs text-foreground" />
-              <button type="submit" className="border border-accent/30 text-accent rounded-sm px-3 py-1 font-mono text-xs hover:bg-accent/10 transition-colors">Add</button>
-            </form>
-          ) : (
-            <button onClick={() => setShowHealthForm(true)} className="flex items-center gap-1 text-accent font-mono text-xs hover:underline"><Plus size={12} /> Add Goal</button>
+          {showHealthForm && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              onSubmit={e => { e.preventDefault(); if (hName && hTarget) { addHealthGoal({ name: hName, targetDays: Number(hTarget), month: hMonth }); setHName(''); setHTarget(''); setShowHealthForm(false); } }}
+              className="flex flex-wrap gap-2.5 pt-3 border-t border-border"
+            >
+              <input value={hName} onChange={e => setHName(e.target.value)} placeholder="Goal name" className="input-field flex-1 min-w-[120px]" />
+              <input value={hTarget} onChange={e => setHTarget(e.target.value)} type="number" placeholder="Target days" className="input-field w-28" />
+              <input value={hMonth} onChange={e => setHMonth(e.target.value)} type="month" className="input-field" />
+              <button type="submit" className="bg-accent/10 border border-accent/30 text-accent rounded-lg px-4 py-2 font-mono text-xs font-medium hover:bg-accent/20 transition-all duration-200">Add</button>
+              <button type="button" onClick={() => setShowHealthForm(false)} className="btn-ghost">Cancel</button>
+            </motion.form>
           )}
         </div>
       </DataCard>
@@ -87,14 +126,13 @@ export default function Goals() {
 function ProgressBar({ value, color }: { value: number; color: 'primary' | 'secondary' | 'accent' }) {
   const bgClass = color === 'secondary' ? 'bg-secondary' : color === 'accent' ? 'bg-accent' : 'bg-primary';
   return (
-    <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+    <div className="h-2 bg-muted rounded-full overflow-hidden">
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${Math.min(100, value)}%` }}
         transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
         className={`h-full ${bgClass} rounded-full`}
       />
-      <span className="font-mono text-[10px] text-muted-foreground mt-0.5 block">{Math.round(value)}%</span>
     </div>
   );
 }
