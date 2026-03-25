@@ -41,7 +41,7 @@ function calculateTDEE(age: number, height: number, weight: number, activity: Ac
   return Math.round(bmr * ACTIVITY_MULTIPLIERS[activity]);
 }
 
-const SPOONACULAR_KEY = '4ae8ed958f534ab0af43381da420c806';
+const SPOONACULAR_KEY = import.meta.env.VITE_SPOONACULAR_API_KEY || '4ae8ed958f534ab0af43381da420c806';
 
 export default function DietPlanner() {
   const [form, setForm] = useState({

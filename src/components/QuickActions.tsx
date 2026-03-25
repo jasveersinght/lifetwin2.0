@@ -1,122 +1,185 @@
-import { useState } from 'react';
+import { useState, createContext, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '@/context/AppContext';
-import { Plus, DollarSign, Activity, X } from 'lucide-react';
+import { DollarSign, Activity, X, TrendingUp } from 'lucide-react';
 
-export default function QuickActions() {
-  const { addExpense, addIncomeEntry, addHealthEntry } = useApp();
-  const [activeModal, setActiveModal] = useState<'none' | 'transaction' | 'health'>('none');
-  
+type ModalType = 'none' | 'income' | 'expense' | 'investment' | 'health';
+
+interface QuickActionCtx {
+  open: (modal: ModalType) => void;
+}
+
+const QuickActionContext = createContext<QuickActionCtx>({ open: () => {} });
+
+export function useQuickAction() {
+  return useContext(QuickActionContext);
+}
+
+export default function QuickActions({ children }: { children?: React.ReactNode }) {
+  const { addExpense, addIncomeEntry, addInvestment, addHealthEntry } = useApp();
+  const [activeModal, setActiveModal] = useState<ModalType>('none');
+
   // Transaction State
-  const [txType, setTxType] = useState<'expense' | 'income'>('expense');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<'food' | 'travel' | 'shopping' | 'bills' | 'others'>('food');
-  const [source, setSource] = useState('bonus');
+  const [source, setSource] = useState('salary');
+  const [invName, setInvName] = useState('');
+  const [invType, setInvType] = useState<'stock' | 'mutual_fund'>('mutual_fund');
+  const [invReturn, setInvReturn] = useState('12');
 
-  const handleTransaction = (e: React.FormEvent) => {
+  const close = () => { setActiveModal('none'); setAmount(''); };
+
+  const handleExpense = (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount) return;
-    if (txType === 'expense') {
-      addExpense({ amount: Number(amount), category, date: new Date().toISOString() });
-    } else {
-      addIncomeEntry({ amount: Number(amount), source, date: new Date().toISOString() });
-    }
-    setAmount('');
-    setActiveModal('none');
+    addExpense({ amount: Number(amount), category, date: new Date().toISOString() });
+    close();
+  };
+
+  const handleIncome = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!amount) return;
+    addIncomeEntry({ amount: Number(amount), source, date: new Date().toISOString() });
+    close();
+  };
+
+  const handleInvestment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!amount || !invName) return;
+    addInvestment({ type: invType, name: invName, amount: Number(amount), date: new Date().toISOString(), expectedReturn: Number(invReturn) });
+    close();
   };
 
   const handleHealth = (type: 'healthy' | 'junk') => {
     addHealthEntry({ type, date: new Date().toISOString() });
-    setActiveModal('none');
+    close();
   };
 
+  const inputClass = 'w-full bg-[#1a1a2e] border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#9d4edd]/50 transition-colors';
+  const selectClass = inputClass;
+  const labelClass = 'text-[10px] text-slate-400 uppercase tracking-[0.15em] font-semibold mb-2 block';
+
   return (
-    <>
-      <div className="flex flex-wrap gap-3 mb-6">
-        <button 
-          onClick={() => setActiveModal('transaction')}
-          className="flex items-center gap-2 bg-slate-800 border border-slate-700 hover:border-primary/50 text-white px-4 py-2 rounded-full font-mono text-xs transition-all hover:bg-slate-800/80 shadow-md"
-        >
-          <Plus size={14} className="text-primary" /> Log Transaction
-        </button>
-        <button 
-          onClick={() => setActiveModal('health')}
-          className="flex items-center gap-2 bg-slate-800 border border-slate-700 hover:border-accent/50 text-white px-4 py-2 rounded-full font-mono text-xs transition-all hover:bg-slate-800/80 shadow-md"
-        >
-          <Activity size={14} className="text-accent" /> Log Meal / Health
-        </button>
-      </div>
+    <QuickActionContext.Provider value={{ open: setActiveModal }}>
+      {children}
 
       <AnimatePresence>
         {activeModal !== 'none' && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            onClick={close}
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }}
-              className="glass-card w-full max-w-md p-6 rounded-3xl border border-slate-700/80 shadow-[0_0_40px_rgba(0,0,0,0.5)] relative"
+              className="bg-[#12121a] border border-white/10 w-full max-w-md p-6 rounded-2xl shadow-[0_0_60px_rgba(0,0,0,0.5)] relative"
+              onClick={e => e.stopPropagation()}
             >
-              <button onClick={() => setActiveModal('none')} className="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors">
-                <X size={20} />
+              <button onClick={close} className="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors">
+                <X size={18} />
               </button>
 
-              {activeModal === 'transaction' && (
+              {/* ─── INCOME ─── */}
+              {activeModal === 'income' && (
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white mb-6">Add Transaction</h3>
-                  
-                  <div className="flex p-1 bg-slate-900 rounded-lg mb-6">
-                    <button type="button" onClick={() => setTxType('expense')} className={`flex-1 py-1.5 rounded-md text-xs font-bold transition-colors ${txType === 'expense' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500'}`}>Expense</button>
-                    <button type="button" onClick={() => setTxType('income')} className={`flex-1 py-1.5 rounded-md text-xs font-bold transition-colors ${txType === 'income' ? 'bg-success/20 text-success shadow-sm' : 'text-slate-500'}`}>Extra Income</button>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400"><DollarSign size={16} /></div>
+                    <h3 className="text-lg font-bold text-white">Add Income</h3>
                   </div>
-
-                  <form onSubmit={handleTransaction} className="space-y-4">
+                  <form onSubmit={handleIncome} className="space-y-4">
                     <div>
-                      <label className="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2 block">Amount (₹)</label>
-                      <input type="number" required value={amount} onChange={e => setAmount(e.target.value)} className="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors font-mono" placeholder="500" />
+                      <label className={labelClass}>Amount (₹)</label>
+                      <input type="number" required value={amount} onChange={e => setAmount(e.target.value)} className={inputClass} placeholder="25000" />
                     </div>
-
-                    {txType === 'expense' ? (
-                      <div>
-                        <label className="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2 block">Category</label>
-                        <select value={category} onChange={e => setCategory(e.target.value as any)} className="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors">
-                          <option value="food">Food</option>
-                          <option value="travel">Travel</option>
-                          <option value="shopping">Shopping</option>
-                          <option value="bills">Bills</option>
-                          <option value="others">Others</option>
-                        </select>
-                      </div>
-                    ) : (
-                      <div>
-                        <label className="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2 block">Source</label>
-                        <select value={source} onChange={e => setSource(e.target.value)} className="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-success transition-colors">
-                          <option value="bonus">Bonus</option>
-                          <option value="stipend">Stipend</option>
-                          <option value="freelance">Freelance</option>
-                          <option value="gift">Gift / Others</option>
-                        </select>
-                      </div>
-                    )}
-
-                    <button type="submit" className={`w-full py-3.5 rounded-xl font-bold mt-4 transition-transform hover:scale-[1.02] ${txType === 'expense' ? 'bg-primary text-white' : 'bg-success text-success-foreground'}`}>
-                      Save {txType === 'expense' ? 'Expense' : 'Income'}
-                    </button>
+                    <div>
+                      <label className={labelClass}>Source</label>
+                      <select value={source} onChange={e => setSource(e.target.value)} className={selectClass}>
+                        <option value="salary">Salary</option>
+                        <option value="bonus">Bonus</option>
+                        <option value="stipend">Stipend</option>
+                        <option value="freelance">Freelance</option>
+                        <option value="gift">Gift / Others</option>
+                      </select>
+                    </div>
+                    <button type="submit" className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition-colors mt-2">Save Income</button>
                   </form>
                 </div>
               )}
 
+              {/* ─── EXPENSE ─── */}
+              {activeModal === 'expense' && (
+                <div>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400"><DollarSign size={16} /></div>
+                    <h3 className="text-lg font-bold text-white">Add Expense</h3>
+                  </div>
+                  <form onSubmit={handleExpense} className="space-y-4">
+                    <div>
+                      <label className={labelClass}>Amount (₹)</label>
+                      <input type="number" required value={amount} onChange={e => setAmount(e.target.value)} className={inputClass} placeholder="500" />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Category</label>
+                      <select value={category} onChange={e => setCategory(e.target.value as any)} className={selectClass}>
+                        <option value="food">Food</option>
+                        <option value="travel">Travel</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="bills">Bills</option>
+                        <option value="others">Others</option>
+                      </select>
+                    </div>
+                    <button type="submit" className="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-xl transition-colors mt-2">Save Expense</button>
+                  </form>
+                </div>
+              )}
+
+              {/* ─── INVESTMENT ─── */}
+              {activeModal === 'investment' && (
+                <div>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400"><TrendingUp size={16} /></div>
+                    <h3 className="text-lg font-bold text-white">Add Investment</h3>
+                  </div>
+                  <form onSubmit={handleInvestment} className="space-y-4">
+                    <div>
+                      <label className={labelClass}>Investment Name</label>
+                      <input type="text" required value={invName} onChange={e => setInvName(e.target.value)} className={inputClass} placeholder="Nifty 50 Index Fund" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className={labelClass}>Amount (₹)</label>
+                        <input type="number" required value={amount} onChange={e => setAmount(e.target.value)} className={inputClass} placeholder="5000" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Expected Return (%)</label>
+                        <input type="number" value={invReturn} onChange={e => setInvReturn(e.target.value)} className={inputClass} placeholder="12" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Type</label>
+                      <select value={invType} onChange={e => setInvType(e.target.value as any)} className={selectClass}>
+                        <option value="mutual_fund">Mutual Fund</option>
+                        <option value="stock">Stock</option>
+                      </select>
+                    </div>
+                    <button type="submit" className="w-full bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-2">Save Investment</button>
+                  </form>
+                </div>
+              )}
+
+              {/* ─── HEALTH / MEAL ─── */}
               {activeModal === 'health' && (
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white mb-6">Log Meal / Habit</h3>
-                  <p className="text-sm text-slate-400 mb-6 font-mono leading-relaxed">
-                    Be honest! Logging your meals accurately allows the AI to provide exact dietary recommendations and reward you for consistency.
-                  </p>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400"><Activity size={16} /></div>
+                    <h3 className="text-lg font-bold text-white">Log Meal</h3>
+                  </div>
+                  <p className="text-xs text-slate-400 mb-5 leading-relaxed">Be honest! Accurate logging helps the AI give you exact dietary recommendations.</p>
                   <div className="flex flex-col gap-3">
-                    <button onClick={() => handleHealth('healthy')} className="w-full bg-success/10 border border-success/30 hover:bg-success/20 text-success py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors">
-                      <Activity size={18} /> I ate a Healthy Meal
+                    <button onClick={() => handleHealth('healthy')} className="w-full bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors">
+                      🥗 I ate a Healthy Meal
                     </button>
-                    <button onClick={() => handleHealth('junk')} className="w-full bg-destructive/10 border border-destructive/30 hover:bg-destructive/20 text-destructive py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors">
+                    <button onClick={() => handleHealth('junk')} className="w-full bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors">
                       🍔 I ate Junk Food
                     </button>
                   </div>
@@ -126,6 +189,6 @@ export default function QuickActions() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </QuickActionContext.Provider>
   );
 }
