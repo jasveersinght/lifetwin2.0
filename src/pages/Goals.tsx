@@ -22,8 +22,8 @@ export default function Goals() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-foreground tracking-tight">Goals</h1>
-        <p className="font-mono text-[11px] text-muted-foreground mt-1">Track your financial and health targets</p>
+        <h1 className="font-display text-3xl font-bold text-white tracking-tight">Goals</h1>
+        <p className="font-display text-sm text-slate-400 mt-1">Track your financial and health targets</p>
       </div>
 
       <DataCard
@@ -41,13 +41,13 @@ export default function Goals() {
         <div className="space-y-4">
           {finGoals.map((g, i) => (
             <motion.div key={g.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="group">
-              <div className="flex justify-between items-start mb-2">
+              <div className="flex justify-between items-start mb-3">
                 <div>
-                  <span className="font-mono text-sm font-medium text-foreground">{g.name}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground ml-3">₹{g.targetAmount.toLocaleString('en-IN')} · {g.deadline}</span>
+                  <span className="font-display text-base font-semibold text-white">{g.name}</span>
+                  <span className="font-mono text-xs text-slate-400 ml-3">₹{g.targetAmount.toLocaleString('en-IN')} · {g.deadline}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-secondary tabular-nums">{Math.round(g.progress)}%</span>
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-sm font-bold text-secondary tabular-nums bg-secondary/10 px-2 py-0.5 rounded border border-secondary/20">{Math.round(g.progress)}%</span>
                   <button onClick={() => deleteFinancialGoal(g.id)} className="text-muted-foreground/40 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={13} /></button>
                 </div>
               </div>
@@ -88,13 +88,13 @@ export default function Goals() {
         <div className="space-y-4">
           {healthGoals.map((g, i) => (
             <motion.div key={g.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="group">
-              <div className="flex justify-between items-start mb-2">
+              <div className="flex justify-between items-start mb-3">
                 <div>
-                  <span className="font-mono text-sm font-medium text-foreground">{g.name}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground ml-3">{g.targetDays} days · {g.month}</span>
+                  <span className="font-display text-base font-semibold text-white">{g.name}</span>
+                  <span className="font-mono text-xs text-slate-400 ml-3">{g.targetDays} days · {g.month}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-accent tabular-nums">{Math.round(g.progress)}%</span>
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-sm font-bold text-accent tabular-nums bg-accent/10 px-2 py-0.5 rounded border border-accent/20">{Math.round(g.progress)}%</span>
                   <button onClick={() => deleteHealthGoal(g.id)} className="text-muted-foreground/40 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={13} /></button>
                 </div>
               </div>
@@ -124,9 +124,9 @@ export default function Goals() {
 }
 
 function ProgressBar({ value, color }: { value: number; color: 'primary' | 'secondary' | 'accent' }) {
-  const bgClass = color === 'secondary' ? 'bg-secondary' : color === 'accent' ? 'bg-accent' : 'bg-primary';
+  const bgClass = color === 'secondary' ? 'bg-gradient-to-r from-secondary/80 to-secondary shadow-[0_0_10px_hsl(var(--secondary)/0.5)]' : color === 'accent' ? 'bg-gradient-to-r from-accent/80 to-accent shadow-[0_0_10px_hsl(var(--accent)/0.5)]' : 'bg-gradient-to-r from-primary/80 to-primary shadow-[0_0_10px_hsl(var(--primary)/0.5)]';
   return (
-    <div className="h-2 bg-muted rounded-full overflow-hidden">
+    <div className="h-2.5 bg-slate-800/80 rounded-full overflow-hidden border border-slate-700/50">
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${Math.min(100, value)}%` }}

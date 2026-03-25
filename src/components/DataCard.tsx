@@ -11,17 +11,18 @@ interface DataCardProps {
 }
 
 export default function DataCard({ title, children, className = '', glowColor, icon, action }: DataCardProps) {
-  const glowClass = glowColor === 'primary' ? 'border-glow-primary hover:glow-primary' :
-    glowColor === 'secondary' ? 'border-secondary/15 hover:border-secondary/35 hover:glow-secondary' :
-    glowColor === 'accent' ? 'border-accent/15 hover:border-accent/35 hover:glow-accent' : '';
+  const glowClass = glowColor === 'primary' ? 'border-primary/20 shadow-[0_4px_24px_-8px_hsl(var(--primary)/0.2)] hover:border-primary/40 hover:shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.3)]' :
+    glowColor === 'secondary' ? 'border-secondary/20 shadow-[0_4px_24px_-8px_hsl(var(--secondary)/0.2)] hover:border-secondary/40 hover:shadow-[0_8px_32px_-8px_hsl(var(--secondary)/0.3)]' :
+    glowColor === 'accent' ? 'border-accent/20 shadow-[0_4px_24px_-8px_hsl(var(--accent)/0.2)] hover:border-accent/40 hover:shadow-[0_8px_32px_-8px_hsl(var(--accent)/0.3)]' : 'border-slate-700/50 hover:border-slate-600/50 hover:shadow-xl hover:shadow-black/20';
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`bg-card/80 backdrop-blur-sm border border-border rounded-xl p-5 ${glowClass} transition-[border-color,box-shadow] duration-300 ${className}`}
+      className={`glass-card rounded-2xl p-6 ${glowClass} border transition-all duration-300 relative overflow-hidden group ${className}`}
     >
+      <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none" />
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           {icon && <span className="text-muted-foreground">{icon}</span>}

@@ -36,8 +36,14 @@ export function getInvestmentGrowth(data: AppData) {
   });
 }
 
+export function getTotalIncome(data: AppData) {
+  const baseIncome = data.profile.income || 0;
+  const extraIncome = (data.incomeEntries || []).reduce((sum, e) => sum + e.amount, 0);
+  return baseIncome + extraIncome;
+}
+
 export function getBalance(data: AppData) {
-  return data.profile.income - getTotalExpenses(data, 'monthly');
+  return getTotalIncome(data) - getTotalExpenses(data, 'monthly');
 }
 
 export function getHealthStats(data: AppData) {
@@ -90,7 +96,7 @@ export function getHealthGoalProgress(data: AppData) {
 
 export function futureSavings(data: AppData, days: number) {
   const avgDaily = getTotalExpenses(data, 'monthly') / 30;
-  const dailyIncome = data.profile.income / 30;
+  const dailyIncome = getTotalIncome(data) / 30;
   return getBalance(data) + (dailyIncome - avgDaily) * days;
 }
 
@@ -98,8 +104,9 @@ export function getBehaviorInsights(data: AppData) {
   const insights: { type: 'warning' | 'info'; message: string }[] = [];
   const { healthy, junk } = getHealthStats(data);
   const totalExp = getTotalExpenses(data, 'monthly');
+  const totalIncome = getTotalIncome(data);
 
-  if (totalExp > data.profile.income && data.profile.income > 0)
+  if (totalExp > totalIncome && totalIncome > 0)
     insights.push({ type: 'warning', message: '⚠️ Financial risk — expenses exceed income' });
 
   if (junk > healthy && (healthy + junk) > 0)
@@ -134,7 +141,7 @@ export function getBadges(data: AppData) {
   badges.push({ name: 'Healthy Starter', icon: '🥗', earned: healthy >= 5, description: '5+ healthy days' });
   badges.push({ name: 'Consistency Champ', icon: '🔥', earned: streak >= 5, description: '5-day healthy streak' });
   badges.push({ name: 'Investor', icon: '📈', earned: data.investments.length >= 3, description: '3+ investments' });
-  badges.push({ name: 'Budget Master', icon: '🎯', earned: balance > 0 && data.profile.income > 0, description: 'Spending under income' });
+  badges.push({ name: 'Budget Master', icon: '🎯', earned: balance > 0 && getTotalIncome(data) > 0, description: 'Spending under income' });
 
   return badges;
 }
@@ -142,7 +149,7 @@ export function getBadges(data: AppData) {
 export function getSmartReward(data: AppData) {
   const balance = getBalance(data);
   const { healthy, junk } = getHealthStats(data);
-  if (balance > 0 && healthy > junk && data.profile.income > 0) {
+  if (balance > 0 && healthy > junk && getTotalIncome(data) > 0) {
     return '🎉 Great improvement! You earned a bonus reward — spending is controlled AND health is on track!';
   }
   return null;
@@ -213,7 +220,7 @@ export function getInvestmentAllocation(data: AppData) {
 }
 
 export function getLifeScore(data: AppData) {
-  const income = data.profile.income || 1;
+  const income = getTotalIncome(data) || 1;
   const expenses = getTotalExpenses(data, 'monthly');
   const { healthy, total } = getHealthStats(data);
 

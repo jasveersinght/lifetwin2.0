@@ -13,8 +13,8 @@ export default function Rewards() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-foreground tracking-tight">Rewards</h1>
-        <p className="font-mono text-[11px] text-muted-foreground mt-1">Earn badges and unlock smart AI rewards</p>
+        <h1 className="font-display text-3xl font-bold text-white tracking-tight">Rewards</h1>
+        <p className="font-display text-sm text-slate-400 mt-1">Earn badges and unlock smart AI rewards</p>
       </div>
 
       <DataCard title={`Badges · ${earned} of ${badges.length} earned`} glowColor="primary" icon={<Trophy size={14} />}>
@@ -25,10 +25,10 @@ export default function Rewards() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.08, duration: 0.4 }}
-              className={`relative flex flex-col items-center p-4 rounded-xl border transition-all duration-300 ${
+              className={`relative flex flex-col items-center p-5 rounded-2xl border transition-all duration-300 ${
                 badge.earned
-                  ? 'border-primary/20 bg-primary/5 glow-primary'
-                  : 'border-border bg-muted/20 opacity-35 grayscale'
+                  ? 'border-primary/50 bg-primary/10 shadow-[0_0_25px_hsl(var(--primary)/0.15)] hover:scale-105 hover:shadow-[0_0_35px_hsl(var(--primary)/0.3)]'
+                  : 'border-slate-700/50 bg-slate-800/50 opacity-50 grayscale hover:grayscale-0 hover:opacity-100 hover:border-slate-600/50 transition-all'
               }`}
             >
               {badge.earned && (
@@ -37,8 +37,8 @@ export default function Rewards() {
                 </div>
               )}
               <span className="text-3xl mb-2.5">{badge.icon}</span>
-              <span className="font-mono text-xs font-semibold text-foreground text-center leading-tight">{badge.name}</span>
-              <span className="font-mono text-[10px] text-muted-foreground text-center mt-1.5 leading-relaxed">{badge.description}</span>
+              <span className="font-display text-sm font-semibold text-white text-center leading-tight">{badge.name}</span>
+              <span className="font-mono text-[10.5px] text-slate-400 text-center mt-2 leading-relaxed">{badge.description}</span>
             </motion.div>
           ))}
         </div>
@@ -49,21 +49,22 @@ export default function Rewards() {
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="p-5 border border-success/15 bg-success/5 rounded-xl"
+            className="p-6 border border-success/30 bg-success/10 rounded-2xl shadow-[0_0_30px_hsl(var(--success)/0.1)] relative overflow-hidden"
           >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center shrink-0">
-                <span className="text-lg">🎉</span>
+            <div className="absolute inset-0 bg-gradient-to-br from-white/[0.05] to-transparent pointer-events-none" />
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-success/20 border border-success/30 flex items-center justify-center shrink-0 shadow-inner">
+                <span className="text-xl">🎉</span>
               </div>
               <div>
-                <p className="font-mono text-sm font-medium text-foreground">{smartReward}</p>
-                <p className="font-mono text-[10px] text-success mt-1">AI-generated reward</p>
+                <p className="font-display text-base font-medium text-white">{smartReward}</p>
+                <p className="font-mono text-xs text-success mt-1.5 uppercase tracking-widest font-semibold">AI-generated reward</p>
               </div>
             </div>
           </motion.div>
         ) : (
-          <div className="p-5 rounded-xl border border-border bg-muted/20">
-            <p className="font-mono text-xs text-muted-foreground mb-3">
+          <div className="p-6 rounded-2xl border border-slate-700/50 bg-slate-800/50">
+            <p className="font-display text-sm text-slate-400 mb-4">
               Improve both spending control AND healthy habits to unlock a smart reward.
             </p>
             <div className="space-y-1.5">

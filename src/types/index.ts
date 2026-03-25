@@ -5,6 +5,13 @@ export interface Expense {
   date: string;
 }
 
+export interface IncomeEntry {
+  id: string;
+  source: string;
+  amount: number;
+  date: string;
+}
+
 export interface Investment {
   id: string;
   type: 'stock' | 'mutual_fund';
@@ -37,11 +44,16 @@ export interface HealthGoal {
 export interface UserProfile {
   name: string;
   income: number;
+  height?: number;
+  weight?: number;
+  aiGoalText?: string;
+  isCompleted?: boolean;
 }
 
 export interface AppData {
   profile: UserProfile;
   expenses: Expense[];
+  incomeEntries: IncomeEntry[];
   investments: Investment[];
   healthEntries: HealthEntry[];
   financialGoals: FinancialGoal[];

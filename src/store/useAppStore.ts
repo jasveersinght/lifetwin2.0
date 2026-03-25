@@ -1,11 +1,12 @@
 import { useState, useCallback, useEffect } from 'react';
-import { AppData, Expense, Investment, HealthEntry, FinancialGoal, HealthGoal, UserProfile } from '@/types';
+import { AppData, Expense, IncomeEntry, Investment, HealthEntry, FinancialGoal, HealthGoal, UserProfile } from '@/types';
 
 const STORAGE_KEY = 'lifetwin-data';
 
 const defaultData: AppData = {
   profile: { name: '', income: 0 },
   expenses: [],
+  incomeEntries: [],
   investments: [],
   healthEntries: [],
   financialGoals: [],
@@ -41,6 +42,10 @@ export function useAppStore() {
     setData(d => ({ ...d, expenses: d.expenses.filter(e => e.id !== id) }));
   }, []);
 
+  const addIncomeEntry = useCallback((entry: Omit<IncomeEntry, 'id'>) => {
+    setData(d => ({ ...d, incomeEntries: [...(d.incomeEntries || []), { ...entry, id: crypto.randomUUID() }] }));
+  }, []);
+
   const addInvestment = useCallback((inv: Omit<Investment, 'id'>) => {
     setData(d => ({ ...d, investments: [...d.investments, { ...inv, id: crypto.randomUUID() }] }));
   }, []);
@@ -73,6 +78,7 @@ export function useAppStore() {
     data,
     updateProfile,
     addExpense, deleteExpense,
+    addIncomeEntry,
     addInvestment, deleteInvestment,
     addHealthEntry,
     addFinancialGoal, deleteFinancialGoal,
