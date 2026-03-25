@@ -14,6 +14,8 @@ import Goals from "@/pages/Goals";
 import Rewards from "@/pages/Rewards";
 import Simulator from "@/pages/Simulator";
 import Profile from "@/pages/Profile";
+import DietPlanner from "@/pages/DietPlanner";
+import SkincareExpert from "@/pages/SkincareExpert";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,6 +37,8 @@ const App = () => (
               <Route path="/goals" element={<Goals />} />
               <Route path="/rewards" element={<Rewards />} />
               <Route path="/simulator" element={<Simulator />} />
+              <Route path="/diet-planner" element={<DietPlanner />} />
+              <Route path="/skincare" element={<SkincareExpert />} />
               <Route path="/profile" element={<Profile />} />
             </Route>
             <Route path="*" element={<NotFound />} />

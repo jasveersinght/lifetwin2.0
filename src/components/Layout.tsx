@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Target, Trophy, SlidersHorizontal, User, Zap, Bell, Search } from 'lucide-react';
+import { LayoutDashboard, Target, Trophy, SlidersHorizontal, User, Zap, Bell, Search, Utensils, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import ChatWidget from '@/components/ChatWidget';
 import { useApp } from '@/context/AppContext';
@@ -7,6 +7,8 @@ import { useApp } from '@/context/AppContext';
 const navItems = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/goals', icon: Target, label: 'Goals' },
+  { to: '/diet-planner', icon: Utensils, label: 'Diet' },
+  { to: '/skincare', icon: Sparkles, label: 'Skincare' },
   { to: '/rewards', icon: Trophy, label: 'Rewards' },
   { to: '/simulator', icon: SlidersHorizontal, label: 'Simulator' },
 ];
